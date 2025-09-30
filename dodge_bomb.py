@@ -29,6 +29,40 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
+def gameover(screen: pg.Surface) -> None:
+    """
+
+    ゲームオーバー画面を表示し5秒後に消す
+    """
+    # 黒背景Surfaceを作成
+    go_img = pg.Surface((WIDTH, HEIGHT))  # 画面と同じサイズのSurfaceを作成
+    pg.draw.rect(go_img, (0, 0, 0), (0, 0, WIDTH, HEIGHT))  # 画面サイズの黒い四角形を生成
+    go_img.set_alpha(200)  # 四角形の不透明度を設定
+
+    # Game Over のテキストSurfaceを作成
+    go_font = pg.font.Font(None, 80)  # Surfaceを作成
+    txt_surf = go_font.render("Game Over", True, (255, 255, 255))  # 白文字のGame Over Surface
+    txt_rect = txt_surf.get_rect()
+    txt_rect.center = WIDTH/2, HEIGHT/2
+    go_img.blit(txt_surf, txt_rect)
+
+    # 泣いているこうかとん画像Surface作成
+    ck_img = pg.image.load("fig/8.png")
+
+    ck_R_img = ck_img.get_rect
+    go_img.blit(ck_img, [(WIDTH/2)+180, HEIGHT/2 - 30])
+
+    ck_L_img = ck_img.get_rect
+    go_img.blit(ck_img, [(WIDTH/2)-200, HEIGHT/2 - 30])
+
+    screen.blit(go_img, [0, 0])
+
+    # 画面の更新, 5s待機
+    pg.display.update()  # 画面の更新
+    pg.time.wait(5000)  # 5000ms秒待機
+
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -51,7 +85,8 @@ def main():
                 return
         screen.blit(bg_img, [0, 0])
         if  kk_rct.colliderect(bb_rct):  # 衝突判定
-            return  #爆弾の横方向のはみだし判定
+            gameover(screen)
+            return
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
