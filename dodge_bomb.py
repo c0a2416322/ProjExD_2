@@ -62,6 +62,18 @@ def gameover(screen: pg.Surface) -> None:
     pg.time.wait(5000)  # 5000ms秒待機
 
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs=[]
+    bb_accs = [a for a in range(1, 11)]
+
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    
+    return bb_imgs,bb_accs
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -80,6 +92,9 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
     while True:
+        bb_imgs,bb_accs=init_bb_imgs()
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
