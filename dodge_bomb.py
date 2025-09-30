@@ -31,7 +31,8 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 def gameover(screen: pg.Surface) -> None:
     """
-
+    引数:screen
+    戻り値:なし
     ゲームオーバー画面を表示し5秒後に消す
     """
     # 黒背景Surfaceを作成
@@ -50,10 +51,10 @@ def gameover(screen: pg.Surface) -> None:
     ck_img = pg.image.load("fig/8.png")
 
     ck_R_img = ck_img.get_rect
-    go_img.blit(ck_img, [(WIDTH/2)+180, HEIGHT/2 - 30])
+    go_img.blit(ck_img, [(WIDTH/2)+180, HEIGHT/2 - 30])  # 泣いているこうかとん(右)を配置
 
     ck_L_img = ck_img.get_rect
-    go_img.blit(ck_img, [(WIDTH/2)-200, HEIGHT/2 - 30])
+    go_img.blit(ck_img, [(WIDTH/2)-200, HEIGHT/2 - 30])  # 泣いているこうかとん(左)を配置
 
     screen.blit(go_img, [0, 0])
 
@@ -63,8 +64,13 @@ def gameover(screen: pg.Surface) -> None:
 
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
-    bb_imgs=[]
-    bb_accs = [a for a in range(1, 11)]
+    """
+    引数:なし
+    戻り値:拡大,加速度のリスト    
+    爆弾の拡大と加速度の10段階のリストを返す
+    """
+    bb_imgs=[]  # 空のリストの作成
+    bb_accs = [a for a in range(1, 11)]  # 加速度リスト作成,値の追加
 
     for r in range(1, 11):
         bb_img = pg.Surface((20*r, 20*r))
@@ -72,8 +78,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_img.set_colorkey((0, 0, 0))
         bb_imgs.append(bb_img)
     
-    return bb_imgs,bb_accs
-
+    return bb_imgs, bb_accs
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -91,6 +96,7 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度の設定
     clock = pg.time.Clock()
     tmr = 0
+    
     while True:
         bb_imgs,bb_accs=init_bb_imgs()
         avx = vx*bb_accs[min(tmr//500, 9)]
