@@ -1,5 +1,6 @@
 import os
 import sys
+import random
 import pygame as pg
 
 
@@ -13,6 +14,21 @@ DELTA = {
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
+    """
+
+    引数: こうかとんrect or 爆弾rect
+    戻り値: 判定結果タプル(横方向, 縦方向)
+    雨んないならTrue, 画面外ならFalse 
+    """
+    yoko, tate = True, True
+    if rct.left < 0 or WIDTH < rct.right:  # 横方向のはみだしの判定
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみだしの判定
+        tate = False
+    return yoko, tate
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -20,13 +36,22 @@ def main():
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
+    bb_img = pg.Surface((20,20))  # 20*20の正方形のSurfaceを作成
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  # 中心に半径10の赤い円を描画
+    bb_img.set_colorkey((0, 0, 0))  # 四隅の余りを透過
+    bb_rct = bb_img.get_rect()  # 爆弾rect
+    bb_rct.centerx = random.randint(0, WIDTH)  # 爆弾の初期位置の縦座標をを画面内のランダムな位置に設定
+    bb_rct.centery = random.randint(0, HEIGHT)  # 爆弾の初期位置の横座標を画面内のランダムな位置に設定
+    vx, vy = +5, +5  # 爆弾の速度の設定
     clock = pg.time.Clock()
     tmr = 0
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
-        screen.blit(bg_img, [0, 0]) 
+        screen.blit(bg_img, [0, 0])
+        if  kk_rct.colliderect(bb_rct):  # 衝突判定
+            return  #爆弾の横方向のはみだし判定
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
@@ -43,7 +68,16 @@ def main():
         # if key_lst[pg.K_RIGHT]:
         #     sum_mv[0] += 5
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True, True):
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
+        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:  # 爆弾の横方向のはみだし判定
+            vx *= -1
+        if not tate:  # 爆弾の縦方向のはみだし判定
+            vy *= -1
+        screen.blit(bb_img, bb_rct)  # 爆弾の描画
         pg.display.update()
         tmr += 1
         clock.tick(50)
