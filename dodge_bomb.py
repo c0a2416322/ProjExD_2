@@ -79,7 +79,7 @@ def main():
             vy *= -1
         screen.blit(bb_img, bb_rct)  # 爆弾の描画
         pg.display.update()
-        tmr += 1
+        tmr += 10
         clock.tick(50)
 
 
